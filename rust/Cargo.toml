@@ -8,6 +8,21 @@ crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
+logforth = { version = "0.33.0", features = [
+    "layout-text",
+    "append-async",
+    "append-fastrace",
+    "append-opentelemetry",
+    "bridge-log",
+    "bridge-log-serde",
+    "context-fastrace",
+    "filter-rustlog",
+    "layout-json",
+    "layout-logfmt",
+    "layout-text",
+    "serde",
+] }
+tantivy = "0.27.0"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
