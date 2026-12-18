@@ -7,7 +7,7 @@ edition = "2021"
 crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
-flutter_rust_bridge = "=2.13.0"
+flutter_rust_bridge = { version = "=2.13.0", features = ["serde_json"] }
 logforth = { version = "0.33.0", features = [
     "layout-text",
     "append-async",
@@ -22,7 +22,12 @@ logforth = { version = "0.33.0", features = [
     "layout-text",
     "serde",
 ] }
+reqwest = { version = "0.13.5", features = ["json"] }
+serde = "1.0.230"
+serde_derive = "1.0.230"
+serde_json = "1.0.157"
 tantivy = "0.27.0"
+tokio = "1.54.2"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

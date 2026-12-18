@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/logger.dart';
+import 'api/search_engine.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -11,6 +12,7 @@ import 'dart:convert';
 import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
+import 'models/search_result.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -67,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 169073168;
+  int get rustContentHash => -120246845;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -87,6 +89,10 @@ abstract class RustLibApi extends BaseApi {
   Future<void> crateApiLoggerGeneralLogger();
 
   Future<void> crateApiLoggerInit();
+
+  Future<SearchResult> crateApiSearchEngineSearchEngineSearchDocuments({
+    required String query,
+  });
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -111,7 +117,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 1,
+            funcId: 2,
             port: port_,
           );
         },
@@ -140,7 +146,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 3,
             port: port_,
           );
         },
@@ -167,7 +173,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 4,
             port: port_,
           );
         },
@@ -185,10 +191,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiLoggerInitConstMeta =>
       const TaskConstMeta(debugName: "init", argNames: []);
 
+  @override
+  Future<SearchResult> crateApiSearchEngineSearchEngineSearchDocuments({
+    required String query,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(query, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_search_result,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSearchEngineSearchEngineSearchDocumentsConstMeta,
+        argValues: [query],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSearchEngineSearchEngineSearchDocumentsConstMeta =>
+      const TaskConstMeta(
+        debugName: "search_engine_search_documents",
+        argNames: ["query"],
+      );
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return AnyhowException(raw as String);
+  }
+
+  @protected
+  Object? dco_decode_SerdeJsonValue(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return jsonDecode(raw as String);
   }
 
   @protected
@@ -198,9 +243,122 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SearchDocuments dco_decode_TraitDef_SearchDocuments(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  bool dco_decode_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as bool;
+  }
+
+  @protected
+  Content dco_decode_content(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 23)
+      throw Exception('unexpected arr length: expect 23 but see ${arr.length}');
+    return Content(
+      template: dco_decode_String(arr[0]),
+      title: dco_decode_String(arr[1]),
+      content: dco_decode_String(arr[2]),
+      imgSrc: dco_decode_String(arr[3]),
+      iframeSrc: dco_decode_String(arr[4]),
+      audioSrc: dco_decode_String(arr[5]),
+      thumbnail: dco_decode_String(arr[6]),
+      publishedDate: dco_decode_SerdeJsonValue(arr[7]),
+      pubdate: dco_decode_String(arr[8]),
+      length: dco_decode_SerdeJsonValue(arr[9]),
+      views: dco_decode_String(arr[10]),
+      author: dco_decode_String(arr[11]),
+      metadata: dco_decode_String(arr[12]),
+      priority: dco_decode_String(arr[13]),
+      engines: dco_decode_list_String(arr[14]),
+      openGroup: dco_decode_bool(arr[15]),
+      closeGroup: dco_decode_bool(arr[16]),
+      positions: dco_decode_list_prim_i_64_strict(arr[17]),
+      score: dco_decode_f_64(arr[18]),
+      category: dco_decode_String(arr[19]),
+      url: dco_decode_String(arr[20]),
+      engine: dco_decode_String(arr[21]),
+      parsedUrl: dco_decode_list_String(arr[22]),
+    );
+  }
+
+  @protected
+  double dco_decode_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
+  }
+
+  @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeI64(raw);
+  }
+
+  @protected
+  List<Object?> dco_decode_list_SerdeJsonValue(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_SerdeJsonValue).toList();
+  }
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_String).toList();
+  }
+
+  @protected
+  List<Content> dco_decode_list_content(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_content).toList();
+  }
+
+  @protected
+  List<List<String>> dco_decode_list_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_list_String).toList();
+  }
+
+  @protected
+  Int64List dco_decode_list_prim_i_64_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeInt64List(raw);
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  SearchEngine dco_decode_search_engine(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.isNotEmpty)
+      throw Exception('unexpected arr length: expect 0 but see ${arr.length}');
+    return SearchEngine();
+  }
+
+  @protected
+  SearchResult dco_decode_search_result(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return SearchResult(
+      query: dco_decode_String(arr[0]),
+      results: dco_decode_list_content(arr[1]),
+      answers: dco_decode_list_SerdeJsonValue(arr[2]),
+      corrections: dco_decode_list_SerdeJsonValue(arr[3]),
+      infoboxes: dco_decode_list_SerdeJsonValue(arr[4]),
+      suggestions: dco_decode_list_SerdeJsonValue(arr[5]),
+      unresponsiveEngines: dco_decode_list_list_String(arr[6]),
+    );
   }
 
   @protected
@@ -223,6 +381,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Object? sse_decode_SerdeJsonValue(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_String(deserializer);
+    return jsonDecode(inner);
+  }
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_prim_u_8_strict(deserializer);
@@ -230,10 +395,163 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  Content sse_decode_content(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_template = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_content = sse_decode_String(deserializer);
+    var var_imgSrc = sse_decode_String(deserializer);
+    var var_iframeSrc = sse_decode_String(deserializer);
+    var var_audioSrc = sse_decode_String(deserializer);
+    var var_thumbnail = sse_decode_String(deserializer);
+    var var_publishedDate = sse_decode_SerdeJsonValue(deserializer);
+    var var_pubdate = sse_decode_String(deserializer);
+    var var_length = sse_decode_SerdeJsonValue(deserializer);
+    var var_views = sse_decode_String(deserializer);
+    var var_author = sse_decode_String(deserializer);
+    var var_metadata = sse_decode_String(deserializer);
+    var var_priority = sse_decode_String(deserializer);
+    var var_engines = sse_decode_list_String(deserializer);
+    var var_openGroup = sse_decode_bool(deserializer);
+    var var_closeGroup = sse_decode_bool(deserializer);
+    var var_positions = sse_decode_list_prim_i_64_strict(deserializer);
+    var var_score = sse_decode_f_64(deserializer);
+    var var_category = sse_decode_String(deserializer);
+    var var_url = sse_decode_String(deserializer);
+    var var_engine = sse_decode_String(deserializer);
+    var var_parsedUrl = sse_decode_list_String(deserializer);
+    return Content(
+      template: var_template,
+      title: var_title,
+      content: var_content,
+      imgSrc: var_imgSrc,
+      iframeSrc: var_iframeSrc,
+      audioSrc: var_audioSrc,
+      thumbnail: var_thumbnail,
+      publishedDate: var_publishedDate,
+      pubdate: var_pubdate,
+      length: var_length,
+      views: var_views,
+      author: var_author,
+      metadata: var_metadata,
+      priority: var_priority,
+      engines: var_engines,
+      openGroup: var_openGroup,
+      closeGroup: var_closeGroup,
+      positions: var_positions,
+      score: var_score,
+      category: var_category,
+      url: var_url,
+      engine: var_engine,
+      parsedUrl: var_parsedUrl,
+    );
+  }
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getFloat64();
+  }
+
+  @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getPlatformInt64();
+  }
+
+  @protected
+  List<Object?> sse_decode_list_SerdeJsonValue(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Object?>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_SerdeJsonValue(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <String>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_String(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<Content> sse_decode_list_content(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Content>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_content(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<List<String>> sse_decode_list_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <List<String>>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_list_String(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getInt64List(len_);
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  SearchEngine sse_decode_search_engine(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return SearchEngine();
+  }
+
+  @protected
+  SearchResult sse_decode_search_result(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_query = sse_decode_String(deserializer);
+    var var_results = sse_decode_list_content(deserializer);
+    var var_answers = sse_decode_list_SerdeJsonValue(deserializer);
+    var var_corrections = sse_decode_list_SerdeJsonValue(deserializer);
+    var var_infoboxes = sse_decode_list_SerdeJsonValue(deserializer);
+    var var_suggestions = sse_decode_list_SerdeJsonValue(deserializer);
+    var var_unresponsiveEngines = sse_decode_list_list_String(deserializer);
+    return SearchResult(
+      query: var_query,
+      results: var_results,
+      answers: var_answers,
+      corrections: var_corrections,
+      infoboxes: var_infoboxes,
+      suggestions: var_suggestions,
+      unresponsiveEngines: var_unresponsiveEngines,
+    );
   }
 
   @protected
@@ -254,12 +572,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
-  }
-
-  @protected
   void sse_encode_AnyhowException(
     AnyhowException self,
     SseSerializer serializer,
@@ -269,9 +581,113 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_SerdeJsonValue(Object? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(jsonEncode(self), serializer);
+  }
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
+  }
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void sse_encode_content(Content self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.template, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_String(self.content, serializer);
+    sse_encode_String(self.imgSrc, serializer);
+    sse_encode_String(self.iframeSrc, serializer);
+    sse_encode_String(self.audioSrc, serializer);
+    sse_encode_String(self.thumbnail, serializer);
+    sse_encode_SerdeJsonValue(self.publishedDate, serializer);
+    sse_encode_String(self.pubdate, serializer);
+    sse_encode_SerdeJsonValue(self.length, serializer);
+    sse_encode_String(self.views, serializer);
+    sse_encode_String(self.author, serializer);
+    sse_encode_String(self.metadata, serializer);
+    sse_encode_String(self.priority, serializer);
+    sse_encode_list_String(self.engines, serializer);
+    sse_encode_bool(self.openGroup, serializer);
+    sse_encode_bool(self.closeGroup, serializer);
+    sse_encode_list_prim_i_64_strict(self.positions, serializer);
+    sse_encode_f_64(self.score, serializer);
+    sse_encode_String(self.category, serializer);
+    sse_encode_String(self.url, serializer);
+    sse_encode_String(self.engine, serializer);
+    sse_encode_list_String(self.parsedUrl, serializer);
+  }
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putFloat64(self);
+  }
+
+  @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putPlatformInt64(self);
+  }
+
+  @protected
+  void sse_encode_list_SerdeJsonValue(
+    List<Object?> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_SerdeJsonValue(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_String(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_content(List<Content> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_content(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_list_String(
+    List<List<String>> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_list_String(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_prim_i_64_strict(
+    Int64List self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putInt64List(self);
   }
 
   @protected
@@ -282,6 +698,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_search_engine(SearchEngine self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+  }
+
+  @protected
+  void sse_encode_search_result(SearchResult self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.query, serializer);
+    sse_encode_list_content(self.results, serializer);
+    sse_encode_list_SerdeJsonValue(self.answers, serializer);
+    sse_encode_list_SerdeJsonValue(self.corrections, serializer);
+    sse_encode_list_SerdeJsonValue(self.infoboxes, serializer);
+    sse_encode_list_SerdeJsonValue(self.suggestions, serializer);
+    sse_encode_list_list_String(self.unresponsiveEngines, serializer);
   }
 
   @protected
@@ -299,11 +732,5 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
-  }
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
   }
 }

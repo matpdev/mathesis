@@ -27,6 +27,7 @@
 
 // Section: imports
 
+use crate::api::search_engine::SearchDocuments;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
@@ -39,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 169073168;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -120246845;
 
 // Section: executor
 
@@ -151,6 +152,44 @@ fn wire__crate__api__logger__init_impl(
         },
     )
 }
+fn wire__crate__api__search_engine__search_engine_search_documents_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "search_engine_search_documents",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_query = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::search_engine::SearchEngine::search_documents(&api_query)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 
 // Section: dart2rust
 
@@ -162,11 +201,156 @@ impl SseDecode for flutter_rust_bridge::for_generated::anyhow::Error {
     }
 }
 
+impl SseDecode for serde_json::Value {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return serde_json::from_str(&inner).expect("Failed to deserialize serde_json::Value");
+    }
+}
+
 impl SseDecode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <Vec<u8>>::sse_decode(deserializer);
         return String::from_utf8(inner).unwrap();
+    }
+}
+
+impl SseDecode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_u8().unwrap() != 0
+    }
+}
+
+impl SseDecode for crate::models::search_result::Content {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_template = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_content = <String>::sse_decode(deserializer);
+        let mut var_imgSrc = <String>::sse_decode(deserializer);
+        let mut var_iframeSrc = <String>::sse_decode(deserializer);
+        let mut var_audioSrc = <String>::sse_decode(deserializer);
+        let mut var_thumbnail = <String>::sse_decode(deserializer);
+        let mut var_publishedDate = <serde_json::Value>::sse_decode(deserializer);
+        let mut var_pubdate = <String>::sse_decode(deserializer);
+        let mut var_length = <serde_json::Value>::sse_decode(deserializer);
+        let mut var_views = <String>::sse_decode(deserializer);
+        let mut var_author = <String>::sse_decode(deserializer);
+        let mut var_metadata = <String>::sse_decode(deserializer);
+        let mut var_priority = <String>::sse_decode(deserializer);
+        let mut var_engines = <Vec<String>>::sse_decode(deserializer);
+        let mut var_openGroup = <bool>::sse_decode(deserializer);
+        let mut var_closeGroup = <bool>::sse_decode(deserializer);
+        let mut var_positions = <Vec<i64>>::sse_decode(deserializer);
+        let mut var_score = <f64>::sse_decode(deserializer);
+        let mut var_category = <String>::sse_decode(deserializer);
+        let mut var_url = <String>::sse_decode(deserializer);
+        let mut var_engine = <String>::sse_decode(deserializer);
+        let mut var_parsedUrl = <Vec<String>>::sse_decode(deserializer);
+        return crate::models::search_result::Content {
+            template: var_template,
+            title: var_title,
+            content: var_content,
+            img_src: var_imgSrc,
+            iframe_src: var_iframeSrc,
+            audio_src: var_audioSrc,
+            thumbnail: var_thumbnail,
+            published_date: var_publishedDate,
+            pubdate: var_pubdate,
+            length: var_length,
+            views: var_views,
+            author: var_author,
+            metadata: var_metadata,
+            priority: var_priority,
+            engines: var_engines,
+            open_group: var_openGroup,
+            close_group: var_closeGroup,
+            positions: var_positions,
+            score: var_score,
+            category: var_category,
+            url: var_url,
+            engine: var_engine,
+            parsed_url: var_parsedUrl,
+        };
+    }
+}
+
+impl SseDecode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_f64::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i64::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for Vec<serde_json::Value> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<serde_json::Value>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<String>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::models::search_result::Content> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::models::search_result::Content>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<Vec<String>>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<i64>::sse_decode(deserializer));
+        }
+        return ans_;
     }
 }
 
@@ -179,6 +363,36 @@ impl SseDecode for Vec<u8> {
             ans_.push(<u8>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for crate::api::search_engine::SearchEngine {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        return crate::api::search_engine::SearchEngine {};
+    }
+}
+
+impl SseDecode for crate::models::search_result::SearchResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_query = <String>::sse_decode(deserializer);
+        let mut var_results =
+            <Vec<crate::models::search_result::Content>>::sse_decode(deserializer);
+        let mut var_answers = <Vec<serde_json::Value>>::sse_decode(deserializer);
+        let mut var_corrections = <Vec<serde_json::Value>>::sse_decode(deserializer);
+        let mut var_infoboxes = <Vec<serde_json::Value>>::sse_decode(deserializer);
+        let mut var_suggestions = <Vec<serde_json::Value>>::sse_decode(deserializer);
+        let mut var_unresponsiveEngines = <Vec<Vec<String>>>::sse_decode(deserializer);
+        return crate::models::search_result::SearchResult {
+            query: var_query,
+            results: var_results,
+            answers: var_answers,
+            corrections: var_corrections,
+            infoboxes: var_infoboxes,
+            suggestions: var_suggestions,
+            unresponsive_engines: var_unresponsiveEngines,
+        };
     }
 }
 
@@ -201,13 +415,6 @@ impl SseDecode for i32 {
     }
 }
 
-impl SseDecode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_u8().unwrap() != 0
-    }
-}
-
 fn pde_ffi_dispatcher_primary_impl(
     func_id: i32,
     port: flutter_rust_bridge::for_generated::MessagePort,
@@ -217,9 +424,15 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__logger__execute_impl(port, ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__logger__general_logger_impl(port, ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__logger__init_impl(port, ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__logger__execute_impl(port, ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__logger__general_logger_impl(port, ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__logger__init_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__search_engine__search_engine_search_documents_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         _ => unreachable!(),
     }
 }
@@ -238,10 +451,106 @@ fn pde_ffi_dispatcher_sync_impl(
 
 // Section: rust2dart
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::search_result::Content {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.template.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.content.into_into_dart().into_dart(),
+            self.img_src.into_into_dart().into_dart(),
+            self.iframe_src.into_into_dart().into_dart(),
+            self.audio_src.into_into_dart().into_dart(),
+            self.thumbnail.into_into_dart().into_dart(),
+            self.published_date.into_into_dart().into_dart(),
+            self.pubdate.into_into_dart().into_dart(),
+            self.length.into_into_dart().into_dart(),
+            self.views.into_into_dart().into_dart(),
+            self.author.into_into_dart().into_dart(),
+            self.metadata.into_into_dart().into_dart(),
+            self.priority.into_into_dart().into_dart(),
+            self.engines.into_into_dart().into_dart(),
+            self.open_group.into_into_dart().into_dart(),
+            self.close_group.into_into_dart().into_dart(),
+            self.positions.into_into_dart().into_dart(),
+            self.score.into_into_dart().into_dart(),
+            self.category.into_into_dart().into_dart(),
+            self.url.into_into_dart().into_dart(),
+            self.engine.into_into_dart().into_dart(),
+            self.parsed_url.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::search_result::Content
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::search_result::Content>
+    for crate::models::search_result::Content
+{
+    fn into_into_dart(self) -> crate::models::search_result::Content {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::search_engine::SearchEngine {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        Vec::<u8>::new().into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::search_engine::SearchEngine
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::search_engine::SearchEngine>
+    for crate::api::search_engine::SearchEngine
+{
+    fn into_into_dart(self) -> crate::api::search_engine::SearchEngine {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::search_result::SearchResult {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.query.into_into_dart().into_dart(),
+            self.results.into_into_dart().into_dart(),
+            self.answers.into_into_dart().into_dart(),
+            self.corrections.into_into_dart().into_dart(),
+            self.infoboxes.into_into_dart().into_dart(),
+            self.suggestions.into_into_dart().into_dart(),
+            self.unresponsive_engines.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::search_result::SearchResult
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::search_result::SearchResult>
+    for crate::models::search_result::SearchResult
+{
+    fn into_into_dart(self) -> crate::models::search_result::SearchResult {
+        self
+    }
+}
+
 impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(format!("{:?}", self), serializer);
+    }
+}
+
+impl SseEncode for serde_json::Value {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(
+            serde_json::to_string(&self).expect("Failed to serialize serde_json::Value"),
+            serializer,
+        );
     }
 }
 
@@ -252,6 +561,106 @@ impl SseEncode for String {
     }
 }
 
+impl SseEncode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_u8(self as _).unwrap();
+    }
+}
+
+impl SseEncode for crate::models::search_result::Content {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.template, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <String>::sse_encode(self.content, serializer);
+        <String>::sse_encode(self.img_src, serializer);
+        <String>::sse_encode(self.iframe_src, serializer);
+        <String>::sse_encode(self.audio_src, serializer);
+        <String>::sse_encode(self.thumbnail, serializer);
+        <serde_json::Value>::sse_encode(self.published_date, serializer);
+        <String>::sse_encode(self.pubdate, serializer);
+        <serde_json::Value>::sse_encode(self.length, serializer);
+        <String>::sse_encode(self.views, serializer);
+        <String>::sse_encode(self.author, serializer);
+        <String>::sse_encode(self.metadata, serializer);
+        <String>::sse_encode(self.priority, serializer);
+        <Vec<String>>::sse_encode(self.engines, serializer);
+        <bool>::sse_encode(self.open_group, serializer);
+        <bool>::sse_encode(self.close_group, serializer);
+        <Vec<i64>>::sse_encode(self.positions, serializer);
+        <f64>::sse_encode(self.score, serializer);
+        <String>::sse_encode(self.category, serializer);
+        <String>::sse_encode(self.url, serializer);
+        <String>::sse_encode(self.engine, serializer);
+        <Vec<String>>::sse_encode(self.parsed_url, serializer);
+    }
+}
+
+impl SseEncode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_f64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for Vec<serde_json::Value> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <serde_json::Value>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <String>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::models::search_result::Content> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::models::search_result::Content>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <Vec<String>>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<i64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <i64>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -259,6 +668,24 @@ impl SseEncode for Vec<u8> {
         for item in self {
             <u8>::sse_encode(item, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::api::search_engine::SearchEngine {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
+}
+
+impl SseEncode for crate::models::search_result::SearchResult {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.query, serializer);
+        <Vec<crate::models::search_result::Content>>::sse_encode(self.results, serializer);
+        <Vec<serde_json::Value>>::sse_encode(self.answers, serializer);
+        <Vec<serde_json::Value>>::sse_encode(self.corrections, serializer);
+        <Vec<serde_json::Value>>::sse_encode(self.infoboxes, serializer);
+        <Vec<serde_json::Value>>::sse_encode(self.suggestions, serializer);
+        <Vec<Vec<String>>>::sse_encode(self.unresponsive_engines, serializer);
     }
 }
 
@@ -281,13 +708,6 @@ impl SseEncode for i32 {
     }
 }
 
-impl SseEncode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_u8(self as _).unwrap();
-    }
-}
-
 #[cfg(not(target_family = "wasm"))]
 mod io {
     // This file is automatically generated, so please do not edit it.
@@ -296,6 +716,7 @@ mod io {
     // Section: imports
 
     use super::*;
+    use crate::api::search_engine::SearchDocuments;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -318,6 +739,7 @@ mod web {
     // Section: imports
 
     use super::*;
+    use crate::api::search_engine::SearchDocuments;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
