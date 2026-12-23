@@ -1,0 +1,9 @@
+[
+  {
+    "label": "Flutter: Launch",
+    "adapter": "flutter",
+    "request": "launch",
+    "program": "lib/main.dart",
+    "flutterMode": "debug"
+  }
+]

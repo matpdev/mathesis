@@ -1,4 +1,5 @@
 import 'package:just_do_it/src/rust/api/search_engine.dart';
+import 'package:just_do_it/extensions/search_result_ext.dart';
 import 'package:just_do_it/src/rust/models/search_result.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,14 +12,16 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   TextEditingController? controller;
+  String content = "";
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
         appBar: AppBar(title: const Text('flutter_rust_bridge quickstart')),
-        body: Center(
+        body: SingleChildScrollView(
           child: Column(
+            spacing: 20,
             children: [
               TextFormField(controller: controller),
               ElevatedButton(
@@ -27,10 +30,16 @@ class _MyAppState extends State<MyApp> {
                     query: controller?.text ?? "",
                   );
 
-                  print(result.ToString());
+                  setState(() {
+                    content = result.toDebugString();
+                  });
                 },
-                child: Text("Click"),
+                child: Text(
+                  "CLICK",
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
               ),
+              Text(content),
             ],
           ),
         ),
@@ -42,19 +51,5 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     controller = TextEditingController();
-  }
-}
-
-extension ResultLogging on SearchResult {
-  String ToString() {
-    print(query);
-    print(results.toString());
-    return "query:$query,${results.map((e) => e.ToString()).join(",")}";
-  }
-}
-
-extension ResultLoggingContent on Content {
-  String ToString() {
-    return "template:$template,title:$title,content:$content,url:$url,imgSrc:$imgSrc,score:$score,iframeSrc:$iframeSrc,audioSrc:$audioSrc,thumbnail:$thumbnail,publishedDate:$publishedDate,pubdate:$pubdate,length:$length,views:$views,author:$author,metadata:$metadata,priority:$priority,openGroup:$openGroup,closeGroup:$closeGroup,positions:$positions,category:$category,engine:$engine";
   }
 }
